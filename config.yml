@@ -6,8 +6,6 @@ title: "Prasta Maha"
 params:
   version: '20251019'
   description: "Prasta Maha Personal Website"
-  zoomLevel:
-    scale: "1.5"
   prompt:
     core:
       text: "guest@prastamaha"
