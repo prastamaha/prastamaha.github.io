@@ -202,6 +202,16 @@ params:
       company: Linux Foundation
       date: Jan 2023
       badge: https://www.credly.com/badges/f3b12667-b507-46de-a34d-46c2f66e4eee
+    - certName: "Organizer: Kubernetes Community Days 2024"
+      logo: badges/kcd-2024.png
+      company: Linux Foundation
+      date: Dec 2024
+      badge: https://www.credly.com/badges/206231da-faaa-4854-a6b8-3be461b2628d
+    - certName: "Organizer: Kubernetes Community Days 2026"
+      logo: badges/kcd-2026.png
+      company: Linux Foundation
+      date: Nov 2026
+      badge: https://www.credly.com/badges/374c53b7-4e8d-47d0-930c-eb328cddc293
 
   # skills:
   #   settings:
@@ -303,7 +313,7 @@ params:
     date: Nov 2020 - Present
     points:
     - Runs the monthly meetups of this CNCF community.
-    - "Program committee: Kubernetes Community Days 2021, 2022, and 2024."
+    - "Kubernetes Community Days: program committee in 2021 and 2022, organizer in 2024 and 2026."
     # Newest first. Source: https://cloudnative.id/speakers/prasta-maha/
     talks:
     - title: "Agentgateway: One Gateway for All Your AI Agents on Kubernetes"
