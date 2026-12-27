@@ -1,0 +1,234 @@
+<style>
+  /* Real font size instead of zoomLevel's transform, so lines wrap at the screen edge. */
+  body { --size: 1.5; }
+  @media (max-width: 767px) { body { --size: 1.1; } }
+  .terminal a[href^="#"] { --link-color: var(--accent); }
+</style>
+<script>
+  // Theme output has no wrap options, so hook the splitter: wrap at words.
+  (function(split) {
+    $.terminal.split_equal = function(text, cols, options) {
+      if (options && "keepWords" in options) options.keepWords = true; // terminal output, not the command line
+      return split(text, cols, options);
+    };
+  })($.terminal.split_equal);
+
+  // Reached only when the terminal library loaded; otherwise the plain HTML stays visible.
+  document.documentElement.classList.add("js");
+
+  // Commands are printed as #name links; clicking one runs it.
+  const slug = name => "#" + name.replaceAll(" ", "-");
+  const link = (name, command = name) => `[[!;;;;${slug(command)}]${name}]`;
+
+  // Colors live in style.html. The choice is remembered for the next visit, if storage is allowed.
+  const themes = ["dracula", "github", "gruvbox", "nord", "crt"];
+  const root = document.documentElement;
+  let saved;
+  try { saved = localStorage.getItem("theme"); } catch {}
+  root.dataset.theme = themes.includes(saved) ? saved : themes[0];
+  function setTheme(name) {
+    root.dataset.theme = name;
+    try { localStorage.setItem("theme", name); } catch {}
+  }
+  const print = (term, id) => term.echo(document.getElementById(id).innerHTML, { raw: true });
+
+  // Replaces the theme's own help, which lists `less` and leaves out `projects`.
+  const help = {
+    "whoami": "who I am, in short",
+    "work": "work experience",
+    "projects": "things I built",
+    "blog": "latest posts",
+    "community": "community and talks",
+    "education": "education",
+    "certifications": "certifications",
+    "social": "social links and email",
+    "all": "all sections at once",
+    "kubectl get pods": "my jobs, as pods",
+    "neofetch": "system info",
+    "theme": "change the colors",
+    "version": "site version",
+    "exit": "leave the terminal",
+    "help": "this list",
+  };
+  // "#kubectl-get-pods" -> "kubectl get pods"; undefined unless it is a listed command
+  const fromHash = hash => [...Object.keys(help), ...extra].find(name => slug(name) === hash);
+  const helpText = "[[b;white;]Click or type a command:]\n\n" +
+    Object.entries(help).map(([name, text]) => " " + link(name) + " ".repeat(18 - name.length) + text).join("\n") + "\n";
+
+  const jobs = [
+    {{ range .Site.Params.work.details }}
+    { pod: {{ .pod }}, date: {{ .date }}, title: {{ .jobTitle }}, location: {{ .location }}, stack: {{ .stack }}, points: {{ .description }} },
+    {{ end }}
+  ];
+  const describe = job => "kubectl describe pod " + job.pod;
+  // Commands that can be clicked or opened from a link, but are not listed in `help`
+  const extra = [...themes.map(name => "theme " + name), ...jobs.map(describe)];
+
+  const facts = [
+    ["Role", {{ .Site.Params.hero.role }}],
+    ["Location", {{ .Site.Params.hero.location }}],
+    ["Uptime", age(jobs.at(-1).date) + " in tech"],
+    {{ range .Site.Params.neofetch }}
+    [{{ .label }}, {{ .value }}],
+    {{ end }}
+  ];
+
+  // "Dec 2024 - Present" -> time since Dec 2024, as "2y" or "5mo"
+  function age(date) {
+    const start = new Date("1 " + date.split(" - ")[0]), now = new Date();
+    const months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
+    return months < 12 ? months + "mo" : Math.floor(months / 12) + "y";
+  }
+
+  function pods() {
+    const row = (...cells) => cells.map((cell, i) => cell.padEnd([18, 7, 11, 0][i])).join("");
+    return [row("NAME", "READY", "STATUS", "AGE")].concat(jobs.map(job => {
+      const running = job.date.endsWith("Present");
+      return row(job.pod, running ? "1/1" : "0/1", running ? "Running" : "Completed", age(job.date))
+        .replace(job.pod, link(job.pod, describe(job)));
+    })).join("\n") + "\n";
+  }
+
+  function podDetails(job) {
+    const rows = [
+      ["Name", job.pod],
+      ["Role", job.title],
+      ["Node", job.location],
+      ["Status", job.date.endsWith("Present") ? "Running" : "Completed"],
+      ["Period", job.date],
+      ["Labels", job.stack.join(", ")],
+    ];
+    return rows.map(([label, value]) => `[[;;;c-accent]${(label + ":").padEnd(9)}]${value}`).join("\n") +
+      "\n[[;;;c-accent]Events:]\n" + job.points.trim().replace(/^\* /gm, "  [[;;;c-ok]Normal]  ") + "\n";
+  }
+
+  const themeList = () => "[[b;white;]Pick a theme:]\n\n" + themes.map(name =>
+    " " + link(name, "theme " + name) + (name === root.dataset.theme ? "  [[;;;c-dim](current)]" : "")).join("\n") + "\n";
+
+  // Small jokes for people who try real shell commands
+  const jokes = [
+    [/^sudo\b/, "guest is not in the sudoers file. This incident will be reported."],
+    [/^rm\b/, "rm: cannot remove '/': this CV is under version control. Nice try."],
+    [/^(vim?|nano|emacs)\b/, "Good news: you are already out of the editor."],
+    [/^kubectl delete\b/, "Error from server (Forbidden): guest cannot delete pods. They took years to build."],
+    [/^kubectl\b/, "error: try 'kubectl get pods' or 'kubectl describe pod krom-lead'"],
+    [/^theme\b/, "theme: not found. Type 'theme' to see the list."],
+    // The theme still answers these two; the site dropped them.
+    [/^(less|whois)\b/, "\nunknown command\nplease type 'help' or '?' for a list of available commands"],
+  ];
+
+  function neofetch(cols) {
+    const logo = String.raw`
+    .--.
+   |o_o |
+   |:_/ |
+  //   \ \
+ (|     | )
+/'\_   _/'\
+\___)=(___/`.split("\n").slice(1);
+    const info = ["[[b;;;c-ok]guest@prastamaha]", "----------------"].concat(
+      facts.map(([label, value]) => `[[b;;;c-accent]${label}:] ${value}`));
+    const art = line => `[[;;;c-logo]${line.padEnd(14)}]`;
+    if (cols < 70) return logo.map(art).concat("", info).join("\n") + "\n";
+    return info.map((line, i) => art(logo[i] || "") + line).join("\n") + "\n";
+  }
+
+  // Wrap the theme's terminal to add the boot intro and our own commands.
+  (function(init) {
+    $.fn.terminal = function(run, options) {
+      $.fn.terminal = init;
+      options.greetings = false;
+      // The prompt colors in config.yml are fixed; swap them for ones that follow the theme.
+      options.prompt = options.prompt.replaceAll("[[;#56d364;]", "[[;;;c-ok]").replaceAll("[[;#f0a85a;]", "[[;;;c-accent]");
+      const sections = [...document.querySelectorAll("#content [data-cmd]")].map(section => section.id);
+      const own = new Map([
+        ...sections.map(id => [id, term => print(term, id)]),
+        ["all", term => sections.forEach(id => print(term, id))],
+        ["whoami", term => { print(term, "whoami"); print(term, "menu"); }],
+        ["kubectl get pods", term => term.echo(pods())],
+        ["help", term => term.echo(helpText)],
+        ["?", term => term.echo(helpText)],
+        ...jobs.map(job => [describe(job), term => term.echo(podDetails(job))]),
+        ["theme", term => term.echo(themeList())],
+        ...themes.map(name => ["theme " + name, term => { setTheme(name); term.echo(themeList()); }]),
+        ["ls", term => term.echo(sections.map(id => link(id)).join("  ") + "\n")],
+        ["neofetch", term => term.echo(neofetch(term.cols()))],
+      ]);
+      // The faded suggestion: what is left of the first command that starts with the typed text.
+      const names = [...Object.keys(help), ...extra];
+      const rest = term => {
+        const line = term.get_command();
+        if (!line || term.get_position() < line.length) return "";
+        return (names.find(name => name.startsWith(line) && name !== line) || "").slice(line.length);
+      };
+      // Drawn by style.html. This replaces the library's own menu, which sits below the line.
+      delete options.autocompleteMenu;
+      delete options.completion;
+      options.onCommandChange = (_, term) => term.cmd().css("--rest", JSON.stringify(rest(term)));
+      // Tab, the right arrow or a tap accepts it. The library lowercases e.key.
+      const keydown = options.keydown;
+      options.keydown = function(e, term) {
+        if (/^(tab|arrowright)$/i.test(e.key) && rest(term)) {
+          term.insert(rest(term));
+          return false;
+        }
+        return /^tab$/i.test(e.key) ? false : keydown.call(this, e, term);
+      };
+      let clicked = false;
+      const term = init.call(this, function(command, term) {
+        const name = command.trim().replace(/\s+/g, " ");
+        const joke = jokes.find(([pattern]) => pattern.test(name));
+        if (own.has(name)) own.get(name)(term);
+        else if (joke) term.echo(joke[1] + "\n");
+        else run(command, term);
+        if (clicked && !["whoami", "help", "exit"].includes(name) && !name.startsWith("theme")) print(term, "menu");
+        clicked = false;
+        // Keep the address bar shareable: /#work opens `work`.
+        if (sections.includes(name)) history.replaceState(null, "", slug(name));
+        else if (name === "whoami") history.replaceState(null, "", location.pathname + location.search);
+        // Long output: start reading at the command, not at the end.
+        setTimeout(() => [...document.querySelectorAll(".terminal-command")].pop()?.scrollIntoView(), 50);
+      }, options);
+      term.cmd().on("click", ".cmd-cursor", () => term.insert(rest(term)));
+
+      // Capture phase: keeps the terminal from grabbing focus (it would open the phone keyboard) or Enter.
+      for (const type of ["mousedown", "keydown", "click"]) {
+        document.addEventListener(type, function(e) {
+          const a = e.target.closest('a[href^="#"]');
+          if (!a || (type === "keydown" && e.key !== "Enter")) return;
+          e.stopPropagation();
+          if (type !== "click") return;
+          e.preventDefault();
+          clicked = true;
+          term.exec(fromHash(a.hash));
+        }, true);
+      }
+
+      const open = () => {
+        clicked = true;
+        term.exec(fromHash(location.hash));
+      };
+      addEventListener("hashchange", () => { if (fromHash(location.hash)) open(); });
+      if (fromHash(location.hash)) open();
+      else boot(term);
+      return term;
+    };
+  })($.fn.terminal);
+
+  async function boot(term) {
+    let skip = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stop = () => { skip = true; };
+    document.addEventListener("keydown", stop, true);
+    document.addEventListener("pointerdown", stop, true);
+    term.pause();
+    for (const step of ["Mounted /home/prastamaha", "Started kubelet.service", "Started coffee.service", "Reached target Cloud"]) {
+      if (skip) break;
+      term.echo(`[[;;;c-ok]  OK  ] ${step}`);
+      await new Promise(done => setTimeout(done, 200));
+    }
+    term.clear().resume();
+    await term.exec("whoami", { typing: !skip, delay: 80 });
+    document.removeEventListener("keydown", stop, true);
+    document.removeEventListener("pointerdown", stop, true);
+  }
+</script>

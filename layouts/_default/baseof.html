@@ -3,25 +3,14 @@
 <html lang="{{ .Site.Language }}">
     <head>
         {{ partial "head.html" . }}
-        <style>
-          /* Real font size instead of zoomLevel's transform, so lines wrap at the screen edge. */
-          body { --size: 1.5; }
-          @media (max-width: 767px) { body { --size: 1.1; } }
-        </style>
-        <script>
-          // Theme output has no wrap options, so hook the splitter: wrap at words, drop the banner where it can't fit.
-          (function(split) {
-            $.terminal.split_equal = function(text, cols, options) {
-              if (options && "keepWords" in options) { // terminal output, not the command line
-                options.keepWords = true;
-                if (cols < 70) text = text.replace(/^.*[█╗╝].*\n/gm, "");
-              }
-              return split(text, cols, options);
-            };
-          })($.terminal.split_equal);
-        </script>
+        <meta property="og:description" content="{{ .Site.Params.description }}">
+        <meta property="og:image" content="{{ "og.png" | absURL }}">
+        <meta name="twitter:card" content="summary_large_image">
+        {{ partial "style.html" . }}
+        {{ partial "terminal.html" . }}
     </head>
         <body>
+        {{ partial "sections.html" . }}
         {{ block "body" . }}
         {{ end }}
         </body>

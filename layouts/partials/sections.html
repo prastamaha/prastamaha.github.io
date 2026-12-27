@@ -1,0 +1,154 @@
+{{/* The CV as plain HTML: search engines and visitors without JavaScript read it as is.
+     terminal.html hides it and prints each block as the output of the command with the same id. */}}
+{{ $p := .Site.Params }}
+<main id="content">
+<div id="whoami">
+  {{ with $p.hero }}
+  <section class="out hero">
+    <h1>{{ .title }}</h1>
+    <p class="accent">{{ .role }} <span class="dim">· {{ .location }}</span></p>
+    <p class="summary">{{ .summary }}</p>
+    <p class="dim js-only">Pick a command below or type your own. Curious? Try <a href="#neofetch">neofetch</a>, <a href="#kubectl-get-pods">kubectl get pods</a>, or <a href="#theme">theme</a>.</p>
+  </section>
+  {{ end }}
+</div>
+
+<div id="menu">
+  <nav class="out menu" aria-label="Commands">
+    {{ range slice "work" "projects" "blog" "community" "education" "certifications" "social" }}<a href="#{{ . }}">{{ . }}</a>{{ end }}<a class="js-only" href="#help">help</a>
+  </nav>
+</div>
+
+<div id="work" data-cmd>
+  <section class="out">
+    <h2>work</h2>
+    <ol class="timeline">
+      {{ range $p.work.details }}
+      <li{{ if strings.HasSuffix .date "Present" }} class="now"{{ end }}>
+        <p class="dim">{{ .date }}</p>
+        {{ $title := split .jobTitle " @ " }}
+        <div class="job">
+          {{ with .logo }}<img src="{{ . | relURL }}" alt="" width="40" height="40">{{ end }}
+          <div>
+            <h3>{{ index $title 0 }}</h3>
+            <p><span class="accent">{{ index $title 1 }}</span> <span class="dim">· {{ .location }}</span></p>
+          </div>
+        </div>
+        <ul>{{ range split (strings.TrimSpace .description) "\n" }}<li>{{ strings.TrimPrefix "* " . }}</li>{{ end }}</ul>
+        <p class="tags">{{ range .stack }}<span>{{ . }}</span>{{ end }}</p>
+      </li>
+      {{ end }}
+    </ol>
+  </section>
+</div>
+
+<div id="projects" data-cmd>
+  <section class="out">
+    <h2>projects</h2>
+    <div class="grid">
+      {{ range $p.projects.details }}
+      <article class="card">
+        <h3>{{ .title }}</h3>
+        <p class="dim">{{ if strings.HasPrefix .link "https://" }}<a href="{{ .link }}" target="_blank" rel="noopener">source code</a>{{ else }}{{ .link }}{{ end }} · {{ .date }}</p>
+        <dl>{{ range split (strings.TrimSpace .description) "\n" }}{{ $row := split (strings.TrimPrefix "* " .) ": " }}<dt>{{ index $row 0 }}</dt><dd>{{ index $row 1 }}</dd>{{ end }}</dl>
+        <p class="tags">{{ range .stack }}<span>{{ . }}</span>{{ end }}</p>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+</div>
+
+<div id="community" data-cmd>
+  <section class="out">
+    <h2>community</h2>
+    {{ with $p.community }}
+    <div class="card">
+      <h3>{{ .name }}</h3>
+      <p><span class="accent">{{ .role }}</span> <span class="dim">· {{ .date }}</span></p>
+      <ul>{{ range .points }}<li>{{ . }}</li>{{ end }}</ul>
+    </div>
+    <div class="grid">
+      {{ range .talks }}
+      <a class="card" href="{{ .url }}" target="_blank" rel="noopener">
+        <p class="dim">talk · {{ .event }}</p>
+        <h3>{{ .title }}</h3>
+      </a>
+      {{ end }}
+    </div>
+    {{ end }}
+  </section>
+</div>
+
+<div id="blog" data-cmd>
+  <section class="out">
+    <h2>blog</h2>
+    <div class="grid">
+      {{ range $p.blog }}
+      <a class="card" href="{{ .url }}" target="_blank" rel="noopener">
+        <p class="dim">{{ .date }} · {{ .lang }}</p>
+        <h3>{{ .title }}</h3>
+      </a>
+      {{ end }}
+    </div>
+    <p class="more"><a href="https://medium.com/prastamaha" target="_blank" rel="noopener">All posts on Medium</a></p>
+  </section>
+</div>
+
+<div id="education" data-cmd>
+  <section class="out">
+    <h2>education</h2>
+    <ol class="timeline">
+      {{ range $p.education.details }}
+      <li>
+        <p class="dim">{{ .date }}</p>
+        <div class="job">
+          {{ with .logo }}<img src="{{ . | relURL }}" alt="" width="40" height="40">{{ end }}
+          <div>
+            <h3>{{ .courseName }}</h3>
+            <p>{{ .description }}</p>
+          </div>
+        </div>
+      </li>
+      {{ end }}
+    </ol>
+  </section>
+</div>
+
+<div id="certifications" data-cmd>
+  <section class="out">
+    <h2>certifications</h2>
+    <div class="grid">
+      {{ range $p.certifications.details }}
+      {{ $name := split .certName ": " }}
+      <a class="card with-icon" href="{{ .badge }}" target="_blank" rel="noopener">
+        {{ with .logo }}<img src="{{ . | relURL }}" alt="" width="64" height="64">{{ end }}
+        <div>
+          <h3>{{ index $name 0 }}</h3>
+          <p>{{ index $name 1 }}</p>
+          <p class="dim">{{ .company }} · {{ .date }}</p>
+        </div>
+      </a>
+      {{ end }}
+    </div>
+  </section>
+</div>
+
+<div id="social" data-cmd>
+  <section class="out">
+    <h2>social</h2>
+    <div class="grid">
+      {{ range $p.social.details }}
+      {{ $url := .url }}
+      {{ if strings.HasPrefix .url "@" }}{{ $url = printf "https://t.me/%s" (strings.TrimPrefix "@" .url) }}{{ end }}
+      <a class="card with-icon" href="{{ $url }}"{{ if strings.HasPrefix $url "https://" }} target="_blank" rel="noopener"{{ end }}>
+        {{ partial "social-icon.html" .name }}
+        <div>
+          <h3>{{ .name }}</h3>
+          <p class="dim">{{ strings.TrimPrefix "mailto:" (strings.TrimPrefix "https://" .url) }}</p>
+        </div>
+      </a>
+      {{ end }}
+    </div>
+  </section>
+</div>
+</main>

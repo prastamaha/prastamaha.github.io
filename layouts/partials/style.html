@@ -1,0 +1,101 @@
+<style>
+  body { /* dracula, the default */
+    --background: #282a36; --card: #303341; --hover: #3a3d4e; --line: #4d5066;
+    --color: #e2e2dc; --bright: #f8f8f2; --dim: #a9b0cc;
+    --ok: #50fa7b; --accent: #ffb86c; --link-color: #8be9fd; --logo: #ff79c6;
+    background: var(--background); margin: 0;
+  }
+  /* The names must match `themes` in terminal.html. */
+  [data-theme="github"] body {
+    --background: #0d1117; --card: #161b22; --hover: #1c2230; --line: #30363d;
+    --color: #c9d1d9; --bright: #f0f6fc; --dim: #8b949e;
+    --ok: #56d364; --accent: #f0a85a; --link-color: #79b8ff; --logo: #f2cc60;
+  }
+  [data-theme="gruvbox"] body {
+    --background: #282828; --card: #32302f; --hover: #3c3836; --line: #504945;
+    --color: #ebdbb2; --bright: #fbf1c7; --dim: #a89984;
+    --ok: #b8bb26; --accent: #fe8019; --link-color: #83a598; --logo: #fabd2f;
+  }
+  [data-theme="nord"] body {
+    --background: #2e3440; --card: #353c4a; --hover: #3b4252; --line: #4c566a;
+    --color: #d8dee9; --bright: #eceff4; --dim: #a7b1c5;
+    --ok: #a3be8c; --accent: #ebcb8b; --link-color: #88c0d0; --logo: #81a1c1;
+  }
+  [data-theme="crt"] body {
+    --background: #020a04; --card: #04140a; --hover: #072012; --line: #14532d;
+    --color: #4ade80; --bright: #bbf7d0; --dim: #22a95a;
+    --ok: #86efac; --accent: #86efac; --link-color: #bbf7d0; --logo: #4ade80;
+  }
+  [data-theme="crt"] body.terminal { text-shadow: 0 0 6px #4ade8066; }
+  /* !important: the terminal library sets a color on the inner spans */
+  .terminal .c-ok, .terminal .c-ok span { color: var(--ok) !important; }
+  .terminal .c-accent, .terminal .c-accent span { color: var(--accent) !important; }
+  .terminal .c-logo, .terminal .c-logo span { color: var(--logo) !important; }
+  .terminal .c-dim, .terminal .c-dim span { color: var(--dim) !important; }
+  #content { max-width: 960px; margin: 0 auto; padding: 24px 16px; color: var(--color); font-family: monospace; }
+  .js #content, #content .js-only { display: none; }
+  .out {
+    max-width: 960px; margin: 10px 0 18px; padding-right: 10px;
+    white-space: normal; font-size: max(13px, calc(var(--size) * 10.5px)); line-height: 1.6;
+  }
+  .out :is(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+  .out h2 { margin-bottom: 14px; font-size: 1em; font-weight: normal; color: var(--dim); }
+  .out h2::before { content: "# "; color: var(--ok); }
+  .out h3 { font-size: 1.08em; font-weight: bold; color: var(--bright); }
+  .out a:not(.card) { color: var(--link-color); }
+  .out .dim { font-size: .88em; color: var(--dim); }
+  .out .accent { color: var(--accent); }
+  .out ul { margin-top: 8px; list-style: none; }
+  .out ul li { padding-left: 1.4em; text-indent: -1.4em; }
+  .out ul li::before { content: "›"; display: inline-block; width: 1.4em; text-indent: 0; color: var(--ok); }
+
+  .out .timeline { list-style: none; border-left: 1px solid var(--line); margin-left: 5px; }
+  .out .timeline > li { position: relative; padding: 0 0 26px 24px; }
+  .out .timeline > li:last-child { padding-bottom: 0; }
+  .out .timeline > li::before {
+    content: ""; position: absolute; left: -5px; top: .5em; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--line);
+  }
+  .out .timeline > .now::before { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+
+  /* Suggestion while typing: faded, on the same line. */
+  .cmd .cmd-cursor { position: relative; }
+  .cmd .cmd-cursor:has(.end)::after {
+    content: var(--rest, ""); position: absolute; left: 0; top: 0;
+    white-space: pre; color: var(--dim); opacity: .7;
+  }
+
+  .out .job { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .out .job img { flex: none; border-radius: 9px; }
+
+  .out .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .out .card { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; text-decoration: none; }
+  .out .card + .grid { margin-top: 12px; }
+  .out a.card:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--hover); color: inherit; }
+  .out .with-icon { display: flex; align-items: center; gap: 16px; }
+  .out .with-icon :is(img, svg) { flex: none; object-fit: contain; }
+  .out .with-icon img { border-radius: 12px; }
+  .out .with-icon svg { color: var(--accent); }
+  .out dl { margin-top: 10px; }
+  .out dt { font-size: .82em; color: var(--ok); }
+  .out dd::first-letter { text-transform: uppercase; }
+  .out dd + dt { margin-top: 6px; }
+
+  .out .more { margin-top: 12px; }
+  .out .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .out .tags:empty { display: none; }
+  .out .tags span { padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: .8em; color: var(--dim); }
+
+  .hero { margin-top: 18px; }
+  .hero h1 { font-size: 1.55em; line-height: 1.3; color: var(--bright); }
+  .hero .summary { max-width: 68ch; margin: 12px 0 20px; }
+
+  .menu { display: flex; flex-wrap: wrap; gap: 10px; }
+  :is(.terminal, #content) .menu a { padding: 4px 14px; border: 1px solid color-mix(in srgb, var(--dim) 50%, transparent); border-radius: 99px; color: var(--accent); text-decoration: none; }
+  :is(.terminal, #content) .menu a:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--hover); color: var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .terminal .out :is(.card, .timeline > li), .terminal .hero > * { animation: rise .35s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>
