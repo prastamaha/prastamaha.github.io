@@ -6,6 +6,18 @@
         <meta property="og:description" content="{{ .Site.Params.description }}">
         <meta property="og:image" content="{{ "og.png" | absURL }}">
         <meta name="twitter:card" content="summary_large_image">
+        {{- $role := split .Site.Params.hero.role " at " }}
+        {{- $profiles := slice }}
+        {{- range .Site.Params.social.details }}{{ if hasPrefix .url "https://" }}{{ $profiles = $profiles | append .url }}{{ end }}{{ end }}
+        <script type="application/ld+json">{{ dict
+            "@context" "https://schema.org"
+            "@type" "Person"
+            "name" "Prasta Maha"
+            "url" .Site.BaseURL
+            "jobTitle" (index $role 0)
+            "worksFor" (dict "@type" "Organization" "name" (index $role 1))
+            "description" .Site.Params.description
+            "sameAs" $profiles | jsonify | safeJS }}</script>
         {{ partial "style.html" . }}
         {{ partial "terminal.html" . }}
     </head>

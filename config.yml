@@ -1,7 +1,8 @@
 ## Example Config file
 baseURL: "https://prastamaha.dev"
 theme: "terminalcv"
-title: "Prasta Maha"
+title: "Prasta Maha | Lead DevOps Engineer in Jakarta"
+disableKinds: [taxonomy, term] # no empty /tags/ and /categories/ pages
 
 params:
   version: '20261227'
